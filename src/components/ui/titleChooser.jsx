@@ -25,18 +25,7 @@ const TitleChooser = ({
     [choices, categorizedChoices],
   );
 
-  const restoredChoice = useRef(false);
-
-  // Re-select the previously selected choice once the choices are available.
-  // This must run at most once so it cannot override a later programmatic
-  // selection, such as an album opened through a shared deep link.
   useEffect(() => {
-    if (restoredChoice.current || allChoices.length === 0) {
-      return;
-    }
-
-    restoredChoice.current = true;
-
     const savedChoice = sessionStorage.getItem(`${title}-selectedItem`);
     if (!savedChoice) {
       return;
