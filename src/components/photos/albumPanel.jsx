@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import useSWR from "swr";
 import useModal from "../modal/useModal";
 import PhotoCard from "./photoCard";
@@ -9,10 +10,13 @@ import {
   photoGrid,
 } from "./photos.module.css";
 
-const AlbumPanel = ({ album }) => {
+const AlbumPanel = ({ album, initialPhotoId }) => {
   const { data: photos } = useSWR(`/photos/photos/?album=${album.id}`);
 
   const [openPhotoModal] = useModal(PhotoModal);
+  const [, setSearchParams] = useSearchParams();
+  const openedPhotoId = useRef(null);
+  const showPhotoModalRef = useRef(null);
 
   const featuredPhotos = useMemo(() => {
     if (!photos) return [];
@@ -25,10 +29,12 @@ const AlbumPanel = ({ album }) => {
   }, [photos]);
 
   const showPhotoModal = (photo) => {
+    console.log("showPhotoModal", photo);
     openPhotoModal(
       photo.title,
       {
         photo,
+        albumId: album.id,
         onNext: () => showRelativePhoto(photo, 1),
         onPrevious: () => showRelativePhoto(photo, -1),
       },
@@ -46,6 +52,32 @@ const AlbumPanel = ({ album }) => {
       (currentIndex + direction + photos.length) % photos.length;
     showPhotoModal(photos[nextIndex]);
   };
+
+  useEffect(() => {
+    showPhotoModalRef.current = showPhotoModal;
+  });
+
+  useEffect(() => {
+    if (!initialPhotoId || !photos) return;
+    if (openedPhotoId.current === initialPhotoId) return;
+
+    const photoId = parseInt(initialPhotoId, 10);
+    const photo = photos.find((p) => p.id === photoId);
+
+    if (!photo) return;
+
+    openedPhotoId.current = initialPhotoId;
+    showPhotoModalRef.current(photo);
+
+    setSearchParams(
+      (prevParams) => {
+        const newParams = new URLSearchParams(prevParams);
+        newParams.delete("photo");
+        return newParams;
+      },
+      { replace: true },
+    );
+  }, [initialPhotoId, photos, setSearchParams]);
 
   return (
     <div className={albumPanel}>

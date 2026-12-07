@@ -18,42 +18,28 @@ const PhotosPage = () => {
   useEffect(() => {
     const albumId = searchParams.get("album");
 
-    let foundAlbum;
-    let foundPhoto;
+    if (!albumId || !albums) return;
 
-    if (albumId && albums) {
-      foundAlbum = albums.find((album) => album.id === parseInt(albumId, 10));
-      if (foundAlbum) {
-        setAlbum(foundAlbum);
-      }
-    }
+    const foundAlbum = albums.find(
+      (album) => album.id === parseInt(albumId, 10),
+    );
 
-    const photoId = searchParams.get("photo");
+    if (!foundAlbum) return;
 
-    if (photoId && album) {
-      foundPhoto = album.photos.find(
-        (photo) => photo.id === parseInt(photoId, 10),
-      );
-      if (foundPhoto) {
-        setPhoto(foundPhoto);
-        setIsPhotoModalOpen(true);
-      }
-    }
+    setAlbum(foundAlbum);
+    setSearchParams(
+      (prevParams) => {
+        const newParams = new URLSearchParams(prevParams);
+        newParams.delete("album");
+        return newParams;
+      },
+      {
+        replace: true,
+      },
+    );
+  }, [searchParams, setSearchParams, albums]);
 
-    if (foundAlbum || foundPhoto) {
-      setSearchParams(
-        (prevParams) => {
-          const newParams = new URLSearchParams(prevParams);
-          if (foundAlbum) newParams.delete("album");
-          if (foundPhoto) newParams.delete("photo");
-          return newParams;
-        },
-        {
-          replace: true,
-        },
-      );
-    }
-  }, [searchParams, setSearchParams, album, albums]);
+  const initialPhotoId = searchParams.get("photo");
 
   return (
     <BigPixels>
@@ -70,7 +56,7 @@ const PhotosPage = () => {
         </GridItem>
         {album && (
           <GridItem fullWidth={true}>
-            <AlbumPanel album={album} />
+            <AlbumPanel album={album} initialPhotoId={initialPhotoId} />
           </GridItem>
         )}
       </GridContainer>

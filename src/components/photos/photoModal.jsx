@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  FiCheck,
   FiChevronLeft,
   FiChevronRight,
+  FiClipboard,
   FiDownload,
-  FiShare2,
 } from "react-icons/fi";
 import { Button } from "../ui/buttons";
 import {
@@ -12,7 +13,9 @@ import {
   photoModalDetails,
 } from "./photos.module.css";
 
-const PhotoModal = ({ photo, onNext, onPrevious }) => {
+const PhotoModal = ({ photo, albumId, onNext, onPrevious }) => {
+  const [copySuccess, setCopySuccess] = useState(false);
+
   const details = useMemo(() => {
     const uploaded = photo?.date
       ? new Date(photo.date).toLocaleDateString()
@@ -52,12 +55,15 @@ const PhotoModal = ({ photo, onNext, onPrevious }) => {
   }, [onNext, onPrevious]);
 
   const onCopyClick = () => {
-    if (!photo) return;
+    if (!photo || !albumId) return;
 
     const url = new URL(window.location);
     url.searchParams.set("photo", photo.id);
-    url.searchParams.set("album", photo.album.id);
+    url.searchParams.set("album", albumId);
     navigator.clipboard.writeText(url.toString());
+
+    setCopySuccess(true);
+    setTimeout(() => setCopySuccess(false), 2000);
   };
 
   return (
@@ -81,7 +87,7 @@ const PhotoModal = ({ photo, onNext, onPrevious }) => {
           <FiDownload />
         </Button>
         <Button onClick={onCopyClick}>
-          <FiShare2 />
+          {copySuccess ? <FiCheck /> : <FiClipboard />}
         </Button>
       </div>
 

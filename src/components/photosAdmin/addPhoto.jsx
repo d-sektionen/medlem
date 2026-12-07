@@ -4,24 +4,28 @@ import AutoInput from "../form/input";
 import { useCloseModal } from "../modal/useModal";
 import { Button } from "../ui/buttons";
 
+const toLocalDateInputValue = (value) => {
+  const date = value ? new Date(value) : new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
 const AddPhoto = ({ photo, create, update }) => {
   const isNew = photo === undefined;
   const close = useCloseModal();
 
   const [title, setTitle] = useState(photo?.title ?? "");
   const [featured, setFeatured] = useState(photo?.featured ?? false);
-  const [date, setDate] = useState(
-    ((photo && new Date(photo.date)) || new Date()).toISOString().split("T")[0],
-  );
+  const [date, setDate] = useState(() => toLocalDateInputValue(photo?.date));
   const [image, setImage] = useState(null);
 
   const [errors, setErrors] = useState({});
 
   const save = () => {
     const data = { title, featured, date };
-    if (!isNew && photo.album?.id) {
-      data.album = photo.album.id;
-    }
     if (image) {
       data.image = image;
     }
