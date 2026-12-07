@@ -29,7 +29,6 @@ const AlbumPanel = ({ album, initialPhotoId }) => {
   }, [photos]);
 
   const showPhotoModal = (photo) => {
-    console.log("showPhotoModal", photo);
     openPhotoModal(
       photo.title,
       {
