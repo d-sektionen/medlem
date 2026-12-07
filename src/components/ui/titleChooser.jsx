@@ -25,7 +25,6 @@ const TitleChooser = ({
     [choices, categorizedChoices],
   );
 
-  // Re-select the previously selected choice if there is one
   useEffect(() => {
     const savedChoice = sessionStorage.getItem(`${title}-selectedItem`);
     if (!savedChoice) {
